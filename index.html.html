@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>五年級英語單字打字練習</title>
+    <style>
+        body { font-family: sans-serif; background: #eef2f3; display: flex; justify-content: center; padding: 20px; }
+        .app { background: white; width: 100%; max-width: 500px; padding: 30px; border-radius: 15px; box-shadow: 0 5px 15px rgba(0,0,0,0.1); text-align: center; }
+        .chinese { font-size: 2rem; font-weight: bold; color: #2c3e50; margin-bottom: 10px; }
+        .hint { font-family: monospace; font-size: 1.8rem; letter-spacing: 5px; color: #7f8c8d; margin-bottom: 25px; }
+        input { width: 80%; font-size: 1.5rem; padding: 10px; text-align: center; border: 2px solid #ddd; border-radius: 8px; outline: none; }
+        input:focus { border-color: #3498db; }
+        .msg { height: 30px; margin: 15px 0; font-weight: bold; font-size: 1.2rem; }
+        .stats { color: #95a5a6; font-size: 0.9rem; margin-bottom: 20px; }
+        button { background: #3498db; color: white; border: none; padding: 12px 25px; border-radius: 8px; font-size: 1rem; cursor: pointer; }
+        .hidden { display: none; }
+        .btn-next { background: #27ae60; margin-top: 10px; }
+    </style>
+</head>
+<body>
+<div class="app">
+    <h1>松林國小單字練習 (打字版)</h1>
+    
+    <div id="setup">
+        <p>請選擇週次：</p>
+        <select id="weekSel" style="padding: 10px; margin-bottom: 20px; font-size: 1rem;">
+            <option value="all">全部單字</option>
+            <option value="2">第 2 週</option><option value="3">第 3 週</option><option value="4">第 4 週</option><option value="5">第 5 週</option><option value="6">第 6 週</option><option value="7">第 7 週</option><option value="8">第 8 週</option><option value="9">第 9 週</option><option value="10">第 10 週</option><option value="11">第 11 週</option><option value="12">第 12 週</option><option value="13">第 13 週</option><option value="14">第 14 週</option><option value="15">第 15 週</option><option value="16">第 16 週</option><option value="17">第 17 週</option>
+        </select><br>
+        <button onclick="start()">開始練習</button>
+    </div>
+
+    <div id="quiz" class="hidden">
+        <div class="stats">進度: <span id="curIdx">0</span> / <span id="total">0</span> | 正確: <span id="score">0</span></div>
+        <div id="cn" class="chinese"></div>
+        <div id="ht" class="hint"></div>
+        <input type="text" id="ipt" placeholder="輸入單字..." autocomplete="off" spellcheck="false">
+        <div id="ms" class="msg"></div>
+        <button id="nxt" class="hidden btn-next" onclick="nextQ()">下一題</button>
+    </div>
+</div>
+
+<script>
+    const data = [{"week": 2, "word": "nurse", "translation": "護士"}, {"week": 2, "word": "mailman", "translation": "郵差"}, {"week": 2, "word": "building", "translation": "建築物"}, {"week": 2, "word": "different", "translation": "不同的"}, {"week": 2, "word": "same", "translation": "相同的"}, {"week": 2, "word": "lemonade", "translation": "檸檬水"}, {"week": 3, "word": "angel", "translation": "天使"}, {"week": 3, "word": "just", "translation": "只"}, {"week": 3, "word": "size", "translation": "尺寸"}, {"week": 3, "word": "a few", "translation": "一些(加可數名詞)"}, {"week": 3, "word": "a little", "translation": "一些(加不可數名詞)"}, {"week": 3, "word": "trash", "translation": "垃圾"}, {"week": 3, "word": "dinosaur", "translation": "恐龍"}, {"week": 4, "word": "man", "translation": "男人"}, {"week": 4, "word": "woman", "translation": "女人"}, {"week": 4, "word": "office", "translation": "辦公室"}, {"week": 4, "word": "window", "translation": "窗戶"}, {"week": 4, "word": "shape", "translation": "形狀"}, {"week": 4, "word": "snack", "translation": "點心"}, {"week": 4, "word": "personal", "translation": "個人的"}, {"week": 5, "word": "king", "translation": "國王"}, {"week": 5, "word": "queen", "translation": "皇后"}, {"week": 5, "word": "drive", "translation": "駕駛"}, {"week": 5, "word": "fat", "translation": "肥胖"}, {"week": 5, "word": "thin", "translation": "瘦弱"}, {"week": 5, "word": "call", "translation": "打電話"}, {"week": 5, "word": "mostly", "translation": "大多數"}, {"week": 5, "word": "either", "translation": "兩者之一"}, {"week": 5, "word": "nap", "translation": "午睡"}, {"week": 6, "word": "driver", "translation": "駕駛員；司機"}, {"week": 6, "word": "triangle", "translation": "三角形"}, {"week": 6, "word": "emergency", "translation": "緊急"}, {"week": 6, "word": "round", "translation": "圓的"}, {"week": 6, "word": "metal", "translation": "金屬"}, {"week": 6, "word": "terrace", "translation": "連棟房屋；露天平台"}, {"week": 7, "word": "farm", "translation": "農場"}, {"week": 7, "word": "farmer", "translation": "農夫"}, {"week": 7, "word": "brick", "translation": "磚"}, {"week": 7, "word": "cement", "translation": "水泥"}, {"week": 7, "word": "wood", "translation": "木頭"}, {"week": 7, "word": "favorite", "translation": "最愛的"}, {"week": 7, "word": "entrance", "translation": "入口"}, {"week": 7, "word": "exit", "translation": "出口"}, {"week": 8, "word": "mail", "translation": "信件"}, {"week": 8, "word": "e-mail", "translation": "電子郵件"}, {"week": 8, "word": "lay", "translation": "產(卵)"}, {"week": 8, "word": "bathroom", "translation": "浴室"}, {"week": 8, "word": "bedroom", "translation": "臥室"}, {"week": 8, "word": "garage", "translation": "車庫"}, {"week": 8, "word": "kitchen", "translation": "廚房"}, {"week": 8, "word": "silk", "translation": "蠶絲"}, {"week": 9, "word": "wrong", "translation": "錯誤"}, {"week": 9, "word": "card", "translation": "卡片"}, {"week": 9, "word": "messy", "translation": "混亂的"}, {"week": 9, "word": "maybe", "translation": "可能"}, {"week": 9, "word": "yard", "translation": "庭院"}, {"week": 9, "word": "ice cream", "translation": "冰淇淋"}, {"week": 9, "word": "rock", "translation": "震動；岩石"}, {"week": 9, "word": "tower", "translation": "塔"}, {"week": 10, "word": "rice", "translation": "稻米"}, {"week": 10, "word": "bun", "translation": "小圓麵包"}, {"week": 10, "word": "sea", "translation": "海"}, {"week": 10, "word": "shelf", "translation": "架子"}, {"week": 10, "word": "piano", "translation": "鋼琴"}, {"week": 10, "word": "wash", "translation": "洗"}, {"week": 10, "word": "careful", "translation": "小心"}, {"week": 10, "word": "popcorn", "translation": "爆米花"}, {"week": 11, "word": "cookie", "translation": "餅乾"}, {"week": 11, "word": "candy", "translation": "糖果"}, {"week": 11, "word": "problem", "translation": "問題"}, {"week": 11, "word": "basketball", "translation": "籃球"}, {"week": 11, "word": "baseball", "translation": "棒球"}, {"week": 11, "word": "crocodile", "translation": "長吻鱷"}, {"week": 12, "word": "rose", "translation": "玫瑰"}, {"week": 12, "word": "surf", "translation": "衝浪；上網"}, {"week": 12, "word": "internet", "translation": "網路"}, {"week": 12, "word": "walk", "translation": "走路"}, {"week": 12, "word": "week", "translation": "周"}, {"week": 12, "word": "barbecue", "translation": "烤肉"}, {"week": 12, "word": "alligator", "translation": "短吻鱷"}, {"week": 13, "word": "taxi", "translation": "計程車"}, {"week": 13, "word": "which", "translation": "哪一(個)"}, {"week": 13, "word": "grandfather", "translation": "祖父"}, {"week": 13, "word": "grandmother", "translation": "祖母"}, {"week": 13, "word": "soybean", "translation": "大豆"}, {"week": 14, "word": "playground", "translation": "遊樂園；操場"}, {"week": 14, "word": "light", "translation": "光"}, {"week": 14, "word": "shadow", "translation": "陰影"}, {"week": 14, "word": "around", "translation": "圍繞"}, {"week": 14, "word": "pineapple", "translation": "鳳梨"}, {"week": 14, "word": "grapefruit", "translation": "葡萄柚"}, {"week": 15, "word": "fisherman", "translation": "漁夫"}, {"week": 15, "word": "torch", "translation": "火把"}, {"week": 15, "word": "shine", "translation": "照耀"}, {"week": 15, "word": "through", "translation": "透過"}, {"week": 15, "word": "lady", "translation": "女士"}, {"week": 15, "word": "dark", "translation": "黑暗"}, {"week": 15, "word": "bookstore", "translation": "書店"}, {"week": 16, "word": "watermelon", "translation": "西瓜"}, {"week": 16, "word": "flat", "translation": "平坦的"}, {"week": 16, "word": "bend", "translation": "彎曲"}, {"week": 16, "word": "curtain", "translation": "窗簾"}, {"week": 16, "word": "tableware", "translation": "餐具"}, {"week": 17, "word": "money", "translation": "錢"}, {"week": 17, "word": "video", "translation": "影像"}, {"week": 17, "word": "because", "translation": "因為"}, {"week": 17, "word": "waiter", "translation": "男服務生"}, {"week": 17, "word": "waitress", "translation": "女服務生"}, {"week": 17, "word": "even", "translation": "甚至；平手；偶數"}, {"week": 17, "word": "step", "translation": "階梯"}];
+    let list = [], idx = 0, score = 0;
+    const ipt = document.getElementById('ipt');
+
+    function start() {
+        const w = document.getElementById('weekSel').value;
+        list = w === 'all' ? [...data] : data.filter(v => v.week == w);
+        list.sort(() => Math.random() - 0.5);
+        idx = 0; score = 0;
+        document.getElementById('setup').classList.add('hidden');
+        document.getElementById('quiz').classList.remove('hidden');
+        document.getElementById('total').innerText = list.length;
+        showQ();
+    }
+
+    function showQ() {
+        if (idx >= list.length) {
+            document.getElementById('quiz').innerHTML = `<h2>完成！</h2><p>得分: ${score} / ${list.length}</p><button onclick="location.reload()">再試一次</button>`;
+            return;
+        }
+        const q = list[idx];
+        document.getElementById('cn').innerText = q.translation;
+        let hint = q.word[0];
+        for(let i=1; i<q.word.length; i++) {
+            hint += (q.word[i] === ' ' ? ' ' : (q.word[i] === '-' ? '-' : '_'));
+        }
+        document.getElementById('ht').innerText = hint;
+        document.getElementById('curIdx').innerText = idx + 1;
+        document.getElementById('score').innerText = score;
+        ipt.value = ""; ipt.disabled = false; ipt.focus();
+        document.getElementById('ms').innerText = "";
+        document.getElementById('nxt').classList.add('hidden');
+    }
+
+    ipt.onkeypress = (e) => { if(e.key === 'Enter') check(); };
+
+    function check() {
+        if (ipt.disabled) return;
+        const user = ipt.value.trim();
+        const ans = list[idx].word;
+        ipt.disabled = true;
+        const ms = document.getElementById('ms');
+        if (user === ans) {
+            score++;
+            ms.innerText = "正確！✨"; ms.style.color = "#27ae60";
+            setTimeout(nextQ, 800);
+        } else {
+            ms.innerText = "不正確，答案是: " + ans; ms.style.color = "#e74c3c";
+            document.getElementById('nxt').classList.remove('hidden');
+        }
+    }
+
+    function nextQ() { idx++; showQ(); }
+</script>
+</body>
+</html>
